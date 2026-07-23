@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HossamDroid Pro | أداة التعريب الاحترافية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- WebADB Library -->
+    <script src="https://cdn.jsdelivr.net/npm/webadb.js@1.1.0/dist/webadb.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .console-box {
+            background-color: #000;
+            border: 1px solid #334155;
+            font-family: 'Courier New', Courier, monospace;
+            height: 250px;
+            overflow-y: auto;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Header Section -->
+    <header class="max-w-4xl mx-auto mb-8 text-center">
+        <div class="flex flex-col items-center justify-center mb-4">
+            <!-- Logo Placeholder (User will replace with actual generated logo) -->
+            <img src="hossam_droid_logo.png" alt="HossamDroid Pro Logo" class="w-32 h-32 mb-4 object-contain rounded-xl shadow-lg border-2 border-blue-500">
+            <h1 class="text-4xl font-bold text-blue-400 mb-2">HossamDroid Pro</h1>
+            <p class="text-slate-400">الأداة الاحترافية لتعريب هواتف أندرويد وسامسونج بضغطة زر</p>
+        </div>
+
+        <!-- Connection Status -->
+        <div id="status-card" class="bg-slate-800 border border-slate-700 rounded-lg p-4 inline-flex items-center gap-3">
+            <span id="status-dot" class="status-dot bg-red-500"></span>
+            <span id="status-text" class="text-red-400 font-bold">غير متصل</span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-6">
+        
+        <!-- Action Section -->
+        <div class="bg-slate-800 rounded-xl p-6 shadow-xl border border-slate-700">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Step 1: Connection -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center">1</span>
+                        الاتصال بالهاتف
+                    </h2>
+                    <button id="connect-btn" class="w-full py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center gap-3 gradient-btn">
+                        <i class="fab fa-usb text-2xl"></i>
+                        فحص والاتصال عبر USB
+                    </button>
+                    <p class="text-xs text-slate-500 text-center">تأكد من تفعيل "تصحيح أخطاء USB" في خيارات المطور</p>
+                </div>
+
+                <!-- Step 2: Localization -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center">2</span>
+                        بدء التعريب
+                    </h2>
+                    <select id="locale-select" class="w-full bg-slate-900 border border-slate-700 text-white p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="ar-EG">مصر (ar-EG)</option>
+                        <option value="ar-SA">السعودية (ar-SA)</option>
+                        <option value="ar-YE">اليمن (ar-YE)</option>
+                        <option value="ar-AE">الإمارات (ar-AE)</option>
+                        <option value="ar-IQ">العراق (ar-IQ)</option>
+                        <option value="ar-MA">المغرب (ar-MA)</option>
+                        <option value="ar-DZ">الجزائر (ar-DZ)</option>
+                    </select>
+                    <button id="localize-btn" disabled class="w-full py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center gap-3 bg-slate-700 text-slate-400 cursor-not-allowed transition-all">
+                        <i class="fas fa-language text-2xl"></i>
+                        بدء التعريب الشامل
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Console / Log Window -->
+        <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fas fa-terminal"></i> سجل العمليات (Console Log)
+            </h3>
+            <div id="console" class="console-box rounded-lg p-4 text-green-500 text-sm">
+                <div class="mb-1 text-blue-400">[النظام]: جاهز للعمل... بانتظار اتصال USB</div>
+            </div>
+        </div>
+
+        <!-- Developer Info -->
+        <footer class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-right">
+                    <h3 class="text-lg font-bold text-blue-400">مطور الأداة</h3>
+                    <p class="text-slate-300">المهندس حسام الصائدي</p>
+                </div>
+                <a href="https://wa.me/967778470907" target="_blank" class="flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full font-bold transition-all">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                    تواصل عبر واتساب: 778470907
+                </a>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        let adb;
+        let shell;
+        let isConnected = false;
+
+        const connectBtn = document.getElementById('connect-btn');
+        const localizeBtn = document.getElementById('localize-btn');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const consoleDiv = document.getElementById('console');
+        const localeSelect = document.getElementById('locale-select');
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString();
+            let color = 'text-green-500';
+            if (type === 'error') color = 'text-red-500';
+            if (type === 'warning') color = 'text-yellow-500';
+            if (type === 'cmd') color = 'text-blue-400';
+            
+            div.className = `mb-1 ${color}`;
+            div.innerHTML = `<span class="text-slate-600">[${time}]</span> ${message}`;
+            consoleDiv.appendChild(div);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        connectBtn.addEventListener('click', async () => {
+            try {
+                log('محاولة فتح اتصال WebUSB...', 'info');
+                const webusb = await Adb.open("WebUSB");
+                
+                if (!webusb) {
+                    throw new Error("لم يتم اختيار أي جهاز.");
+                }
+
+                adb = await webusb.connectAdb("host::", () => {
+                    log('يرجى الموافقة على طلب تصحيح أخطاء USB على شاشة الهاتف...', 'warning');
+                });
+
+                isConnected = true;
+                statusDot.classList.remove('bg-red-500');
+                statusDot.classList.add('bg-green-500');
+                statusText.innerText = `متصل: ${webusb.device.productName}`;
+                statusText.classList.remove('text-red-400');
+                statusText.classList.add('text-green-400');
+                
+                localizeBtn.disabled = false;
+                localizeBtn.classList.remove('bg-slate-700', 'text-slate-400', 'cursor-not-allowed');
+                localizeBtn.classList.add('gradient-btn', 'text-white');
+                
+                log(`تم الاتصال بنجاح بجهاز: ${webusb.device.productName}`, 'info');
+            } catch (err) {
+                log(`خطأ في الاتصال: ${err.message}`, 'error');
+                if (err.message.includes('permission')) {
+                    log('تنبيه: لم يتم منح إذن الوصول لـ USB أو أن الهاتف غير مفعل فيه تصحيح الأخطاء.', 'warning');
+                }
+            }
+        });
+
+        localizeBtn.addEventListener('click', async () => {
+            if (!isConnected) return;
+
+            const selectedLocale = localeSelect.value;
+            localizeBtn.disabled = true;
+            localizeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التعريب...';
+
+            try {
+                log(`بدء عملية التعريب الشامل للهاتف (${selectedLocale})...`, 'info');
+                shell = await adb.shell("");
+
+                const commands = [
+                    // أ) أوامر التعريب الأساسية
+                    `settings put global system_locales ${selectedLocale}`,
+                    `settings put global development_settings_language_azimuth_navigation 1`,
+                    
+                    // ب) تخطي قيود سامسونج One UI
+                    `settings put secure user_setup_complete 1`,
+                    `am broadcast -a android.intent.action.LOCALE_CHANGED`,
+                    
+                    // ج) تفعيل صلاحيات MoreLocale 2 للأجهزة المستعصية
+                    `pm grant jp.co.c_lis.cmn.MoreLocale android.permission.CHANGE_CONFIGURATION`
+                ];
+
+                for (const cmd of commands) {
+                    log(`تنفيذ الأمر: ${cmd}`, 'cmd');
+                    await adb.shell(cmd);
+                    // فاصل زمني بسيط لضمان الاستجابة
+                    await new Promise(r => setTimeout(r, 800));
+                }
+
+                log('اكتملت العملية بنجاح! يرجى التحقق من لغة الهاتف الآن.', 'info');
+                alert('تم تعريب الهاتف بنجاح!');
+
+            } catch (err) {
+                log(`فشل تنفيذ الأوامر: ${err.message}`, 'error');
+                alert('حدث خطأ أثناء التعريب. راجع سجل العمليات.');
+            } finally {
+                localizeBtn.disabled = false;
+                localizeBtn.innerHTML = '<i class="fas fa-language text-2xl"></i> بدء التعريب الشامل';
+            }
+        });
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('SW registered: ', registration);
+                }).catch(registrationError => {
+                    console.log('SW registration failed: ', registrationError);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
